@@ -34,7 +34,11 @@ const previewTtlMs = 10 * 60 * 1000;
 const maxPreviews = 100;
 
 function fingerprint(data) {
-  return createHash('sha256').update(JSON.stringify([data.title, data.description])).digest('hex');
+  return createHash('sha256').update(JSON.stringify([
+    data.title, data.description,
+    typeof data.requester === 'string' ? data.requester.trim().slice(0, 100) : '',
+    ['Портал', 'Почта', 'Телефон'].includes(data.channel) ? data.channel : 'Не указан'
+  ])).digest('hex');
 }
 
 function rememberPreview(data, analysis) {
