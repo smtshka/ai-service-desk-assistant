@@ -1,0 +1,48 @@
+name: n8n integration
+on:
+  push:
+    paths:
+      - 'integrations/n8n/**'
+      - 'src/**'
+      - 'data/**'
+      - '.github/workflows/n8n.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run local integration
+        shell: bash
+        run: |
+          set -euo pipefail
+          OPENAI_API_KEY='' OPENAI_MODEL='' node src/server.js > helio.log 2>&1 &
+          server_pid=$!
+          volume="helio-n8n-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            docker volume rm "$volume" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000/api/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3000/api/health
+          docker volume create "$volume"
+          image=n8nio/n8n:1.123.107-amd64
+          n8n() {
+            docker run --rm --network host -v "$volume:/home/node/.n8n" \
+              -v "$PWD/integrations/n8n:/workflows:ro" \
+              -e N8N_DIAGNOSTICS_ENABLED=false -e N8N_VERSION_NOTIFICATIONS_ENABLED=false \
+              "$image" "$@"
+          }
+          n8n import:workflow --input=/workflows/helio-triage.json
+          n8n execute --id=HelioTriageDemo1
+          node --input-type=module -e 'const r = await fetch("http://127.0.0.1:3000/api/tickets"); const data = await r.json(); if(data.items.length !== 3) throw Error("Workflow must not create tickets");'
