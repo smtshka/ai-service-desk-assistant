@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-помощник первой линии Service Desk: триаж, SLA, база знаний и черновики ответов.">
+  <title>Helio — AI Service Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Helio">
+      <span class="brand-mark"><span></span></span>
+      <span>helio</span>
+    </a>
+    <nav>
+      <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◫</span> Обзор</button>
+      <button class="nav-item" data-view="tickets"><span class="nav-icon">◇</span> Заявки <b id="ticket-count">3</b></button>
+      <button class="nav-item" data-view="assistant"><span class="nav-icon sparkle">✦</span> AI-помощник</button>
+      <button class="nav-item" data-view="knowledge"><span class="nav-icon">▱</span> База знаний</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="system-state"><i></i><div><strong>Система работает</strong><span>Локальный AI · данные защищены</span></div></div>
+      <div class="profile"><span>СТ</span><div><strong>Степан Топорков</strong><small>Инженер Service Desk</small></div><button>•••</button></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><p>Рабочее пространство</p><h1 id="page-title">Добрый день, Степан</h1></div>
+      <div class="header-actions">
+        <button class="icon-button" aria-label="Уведомления">♢<span></span></button>
+        <button class="primary" id="new-ticket"><span>＋</span> Новая заявка</button>
+      </div>
+    </header>
+
+    <section class="view active" id="dashboard-view">
+      <div class="hero-grid">
+        <article class="ai-hero">
+          <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="hero-copy"><span class="eyebrow">AI COPILOT</span><h2>Разберите новую заявку<br>за несколько секунд</h2><p>Категория, приоритет, SLA, безопасный черновик ответа и подходящие инструкции — с обязательной проверкой специалистом.</p><button id="open-assistant">Начать анализ <span>→</span></button></div>
+          <div class="hero-stat"><strong>5/5</strong><span>тестов движка и API<br>проходят</span></div>
+        </article>
+        <article class="metric-card accent"><div class="metric-icon">⌁</div><span>Внешних зависимостей</span><strong>0</strong><small><b>✓</b> запуск сразу после клонирования</small></article>
+      </div>
+
+      <div class="metrics">
+        <article><span>Открытые заявки</span><strong id="open-metric">3</strong><div class="mini-chart bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>2 требуют внимания</small></article>
+        <article><span>Тесты движка и API</span><strong>5 / 5</strong><div class="donut"><span>100</span></div><small><b>Все пройдены</b> через node:test</small></article>
+        <article><span>Сценарии триажа</span><strong>6</strong><div class="mini-chart line"><svg viewBox="0 0 120 38"><path d="M2 32 C18 29 20 18 34 21 S48 33 60 17 S80 14 92 8 S108 10 118 3"/><path class="fill" d="M2 32 C18 29 20 18 34 21 S48 33 60 17 S80 14 92 8 S108 10 118 3 L118 38 L2 38Z"/></svg></div><small>Категории маршрутизации</small></article>
+        <article><span>База знаний</span><strong>6</strong><div class="kb-stack"><i></i><i></i><i></i></div><small>Локальная демо-база</small></article>
+      </div>
+
+      <div class="content-grid">
+        <article class="panel tickets-panel">
+          <div class="panel-head"><div><h3>Последние заявки</h3><p>Приоритеты и маршрутизация</p></div><button class="link-button" id="all-tickets">Все заявки →</button></div>
+          <div class="ticket-list" id="ticket-list"><div class="loading">Загружаем заявки…</div></div>
+        </article>
+        <article class="panel insight-panel">
+          <div class="panel-head"><div><h3>AI-инсайт</h3><p>На основе текущей очереди</p></div><span class="spark-badge">✦</span></div>
+          <div class="insight-visual"><div class="pulse-ring"><span>VPN</span></div><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i></div>
+          <h4>Обращение по VPN</h4><p>В демо-очереди есть сетевой сценарий после обновления. Проверьте последние изменения и подготовьте инструкцию.</p>
+          <button class="soft-button" data-prefill="VPN не подключается после обновления, ошибка DNS у нескольких пользователей">Разобрать сценарий</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="assistant-view">
+      <div class="assistant-layout">
+        <article class="panel composer">
+          <div class="section-title"><span class="spark-badge large">✦</span><div><h2>Анализ новой заявки</h2><p>AI предложит решение, но финальное решение остаётся за специалистом.</p></div></div>
+          <form id="ticket-form">
+            <label>Тема<input id="title" name="title" required placeholder="Например: VPN не подключается после обновления"></label>
+            <div class="form-row"><label>Заявитель<input id="requester" name="requester" placeholder="Имя или подразделение"></label><label>Канал<select name="channel"><option>Портал</option><option>Почта</option><option>Телефон</option></select></label></div>
+            <label>Описание<textarea id="description" name="description" required rows="8" placeholder="Опишите проблему, влияние на работу и точный текст ошибки…"></textarea><small><span>Щит</span> Email, телефон и секреты будут скрыты перед анализом</small></label>
+            <div class="sample-row"><span>Быстрый пример:</span><button type="button" class="sample" data-sample="vpn">VPN</button><button type="button" class="sample" data-sample="security">Фишинг</button><button type="button" class="sample" data-sample="access">Доступ</button></div>
+            <button class="analyze-button" type="submit"><span>✦</span> Проанализировать заявку <kbd>Ctrl ↵</kbd></button>
+          </form>
+        </article>
+        <article class="panel results empty" id="analysis-results">
+          <div class="empty-state"><div>✦</div><h3>Здесь появится результат</h3><p>Заполните описание заявки. Анализ выполняется локально и не требует API‑ключа.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="tickets-view">
+      <article class="panel full-panel"><div class="panel-head"><div><h2>Очередь заявок</h2><p>Демонстрационный рабочий список</p></div><button class="primary compact" id="ticket-from-list">＋ Добавить</button></div><div class="ticket-list expanded" id="ticket-list-full"></div></article>
+    </section>
+
+    <section class="view" id="knowledge-view">
+      <div class="knowledge-header"><div><span class="eyebrow dark">RAG KNOWLEDGE</span><h2>База решений</h2><p>Инструкции, которые использует ассистент при подготовке ответа.</p></div><div class="search-box">⌕ <input id="kb-search" placeholder="Поиск по базе знаний"></div></div>
+      <div class="knowledge-grid" id="knowledge-grid"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"><span>✓</span><div><strong>Готово</strong><p>Заявка сохранена</p></div></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

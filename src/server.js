@@ -1,0 +1,78 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { analyzeTicket, getKnowledgeBase } from './engine.js';
+import { createTicket, listTickets, updateTicket } from './store.js';
+import { enhanceWithLlm } from './llm.js';
+
+const root = fileURLToPath(new URL('../public/', import.meta.url));
+const port = Number(process.env.PORT || 3000);
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+
+function json(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(body));
+}
+
+async function body(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 1_000_000) throw new Error('Слишком большой запрос');
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
+async function api(req, res, url) {
+  if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { status: 'ok', mode: process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL ? 'hybrid' : 'local', version: '1.0.0' });
+  if (req.method === 'GET' && url.pathname === '/api/tickets') return json(res, 200, { items: listTickets() });
+  if (req.method === 'GET' && url.pathname === '/api/knowledge') return json(res, 200, { items: getKnowledgeBase() });
+  if (req.method === 'POST' && url.pathname === '/api/analyze') {
+    const data = await body(req);
+    return json(res, 200, await enhanceWithLlm(analyzeTicket(data), data));
+  }
+  if (req.method === 'POST' && url.pathname === '/api/tickets') {
+    const data = await body(req);
+    const analysis = await enhanceWithLlm(analyzeTicket(data), data);
+    return json(res, 201, createTicket(data, analysis));
+  }
+  const match = url.pathname.match(/^\/api\/tickets\/(SD-\d+)$/);
+  if (req.method === 'PATCH' && match) {
+    const ticket = updateTicket(match[1], await body(req));
+    return ticket ? json(res, 200, ticket) : json(res, 404, { error: 'Заявка не найдена' });
+  }
+  return json(res, 404, { error: 'Маршрут не найден' });
+}
+
+async function staticFile(res, pathname) {
+  const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
+  const safe = normalize(relative).replace(/^(\.\.[/\\])+/, '');
+  const path = join(root, safe);
+  if (!path.startsWith(root)) return json(res, 403, { error: 'Доступ запрещён' });
+  try {
+    const file = await readFile(path);
+    res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream' });
+    res.end(file);
+  } catch {
+    const fallback = await readFile(join(root, 'index.html'));
+    res.writeHead(200, { 'Content-Type': types['.html'] });
+    res.end(fallback);
+  }
+}
+
+export async function handleRequest(req, res) {
+  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  try {
+    if (url.pathname.startsWith('/api/')) await api(req, res, url);
+    else await staticFile(res, url.pathname);
+  } catch (error) {
+    json(res, error instanceof SyntaxError ? 400 : 422, { error: error.message || 'Ошибка обработки запроса' });
+  }
+}
+
+export const server = createServer(handleRequest);
+
+if (process.env.NODE_ENV !== 'test') server.listen(port, () => console.log(`AI Service Desk Assistant: http://localhost:${port}`));
