@@ -23,7 +23,7 @@
       <button class="nav-item" data-view="knowledge"><span class="nav-icon">▱</span> База знаний</button>
     </nav>
     <div class="sidebar-bottom">
-      <div class="system-state"><i></i><div><strong>Система работает</strong><span>Локальный AI · данные защищены</span></div></div>
+      <div class="system-state"><i></i><div><strong>Система работает</strong><span>Демо · только синтетические данные</span></div></div>
       <div class="profile"><span>СТ</span><div><strong>Степан Топорков</strong><small>Инженер Service Desk</small></div><button>•••</button></div>
     </div>
   </aside>
@@ -42,14 +42,14 @@
         <article class="ai-hero">
           <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="hero-copy"><span class="eyebrow">AI COPILOT</span><h2>Разберите новую заявку<br>за несколько секунд</h2><p>Категория, приоритет, SLA, безопасный черновик ответа и подходящие инструкции — с обязательной проверкой специалистом.</p><button id="open-assistant">Начать анализ <span>→</span></button></div>
-          <div class="hero-stat"><strong>5/5</strong><span>тестов движка и API<br>проходят</span></div>
+          <div class="hero-stat"><strong>CI</strong><span>автоматические тесты<br>движка и API</span></div>
         </article>
         <article class="metric-card accent"><div class="metric-icon">⌁</div><span>Внешних зависимостей</span><strong>0</strong><small><b>✓</b> запуск сразу после клонирования</small></article>
       </div>
 
       <div class="metrics">
-        <article><span>Открытые заявки</span><strong id="open-metric">3</strong><div class="mini-chart bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>2 требуют внимания</small></article>
-        <article><span>Тесты движка и API</span><strong>5 / 5</strong><div class="donut"><span>100</span></div><small><b>Все пройдены</b> через node:test</small></article>
+        <article><span>Открытые заявки</span><strong id="open-metric">3</strong><div class="mini-chart bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Демонстрационная очередь</small></article>
+        <article><span>Проверки качества</span><strong>CI</strong><small>Результаты тестов: GitHub Actions</small></article>
         <article><span>Сценарии триажа</span><strong>6</strong><div class="mini-chart line"><svg viewBox="0 0 120 38"><path d="M2 32 C18 29 20 18 34 21 S48 33 60 17 S80 14 92 8 S108 10 118 3"/><path class="fill" d="M2 32 C18 29 20 18 34 21 S48 33 60 17 S80 14 92 8 S108 10 118 3 L118 38 L2 38Z"/></svg></div><small>Категории маршрутизации</small></article>
         <article><span>База знаний</span><strong>6</strong><div class="kb-stack"><i></i><i></i><i></i></div><small>Локальная демо-база</small></article>
       </div>
@@ -74,14 +74,14 @@
           <div class="section-title"><span class="spark-badge large">✦</span><div><h2>Анализ новой заявки</h2><p>AI предложит решение, но финальное решение остаётся за специалистом.</p></div></div>
           <form id="ticket-form">
             <label>Тема<input id="title" name="title" required placeholder="Например: VPN не подключается после обновления"></label>
-            <div class="form-row"><label>Заявитель<input id="requester" name="requester" placeholder="Имя или подразделение"></label><label>Канал<select name="channel"><option>Портал</option><option>Почта</option><option>Телефон</option></select></label></div>
-            <label>Описание<textarea id="description" name="description" required rows="8" placeholder="Опишите проблему, влияние на работу и точный текст ошибки…"></textarea><small><span>Щит</span> Email, телефон и секреты будут скрыты перед анализом</small></label>
+            <div class="form-row"><label>Заявитель<input id="requester" name="requester" placeholder="Вымышленное имя или подразделение"></label><label>Канал<select name="channel"><option>Портал</option><option>Почта</option><option>Телефон</option></select></label></div>
+            <label>Описание<textarea id="description" name="description" required rows="8" placeholder="Опишите проблему, влияние на работу и точный текст ошибки…"></textarea><small><span>Щит</span> Известные форматы email, телефона и секретов маскируются. Только вымышленные данные.</small></label>
             <div class="sample-row"><span>Быстрый пример:</span><button type="button" class="sample" data-sample="vpn">VPN</button><button type="button" class="sample" data-sample="security">Фишинг</button><button type="button" class="sample" data-sample="access">Доступ</button></div>
             <button class="analyze-button" type="submit"><span>✦</span> Проанализировать заявку <kbd>Ctrl ↵</kbd></button>
           </form>
         </article>
         <article class="panel results empty" id="analysis-results">
-          <div class="empty-state"><div>✦</div><h3>Здесь появится результат</h3><p>Заполните описание заявки. Анализ выполняется локально и не требует API‑ключа.</p></div>
+          <div class="empty-state"><div>✦</div><h3>Здесь появится результат</h3><p>Заполните описание заявки. Локальный анализ не требует API‑ключа. LLM-режим опционален.</p></div>
         </article>
       </div>
     </section>

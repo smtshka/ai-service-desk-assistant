@@ -32,7 +32,7 @@ function ticketHtml(ticket) {
   const category = analysis.category || 'Общее обращение';
   const priority = analysis.priority?.code || (ticket.id === 'SD-1041' ? 'P1' : ticket.id === 'SD-1042' ? 'P2' : 'P3');
   const symbol = category.includes('безопас') || ticket.title.includes('Подозр') ? '⚑' : category.includes('Сеть') || ticket.title.includes('VPN') ? '⌁' : category.includes('Доступ') || ticket.title.includes('учёт') ? '⌾' : '◇';
-  return `<div class="ticket-row"><div class="ticket-symbol">${symbol}</div><div class="ticket-title"><strong>${escapeHtml(ticket.title)}</strong><span>${ticket.id} · ${escapeHtml(ticket.requester)} · ${escapeHtml(category)}</span></div><span class="status ${statusClass(ticket.status)}">${escapeHtml(ticket.status)}</span><span class="priority ${priority.toLowerCase()}">${priority}</span><button aria-label="Открыть">›</button></div>`;
+  return `<div class="ticket-row"><div class="ticket-symbol">${symbol}</div><div class="ticket-title"><strong>${escapeHtml(ticket.title)}</strong><span>${ticket.id} · ${escapeHtml(ticket.requester)} · ${escapeHtml(category)}</span></div><span class="status ${statusClass(ticket.status)}">${escapeHtml(ticket.status)}</span><span class="priority ${priority.toLowerCase()}">${priority}</span>${ticket.status === 'Нужна проверка' ? `<button data-review="${escapeHtml(ticket.id)}" aria-label="Подтвердить проверку">✓</button>` : ''}</div>`;
 }
 
 async function loadTickets() {
@@ -41,7 +41,15 @@ async function loadTickets() {
   $('#ticket-list').innerHTML = html;
   $('#ticket-list-full').innerHTML = html;
   $('#ticket-count').textContent = tickets.length;
-  $('#open-metric').textContent = tickets.length;
+  $('#open-metric').textContent = tickets.filter(ticket => ticket.status !== 'Закрыта').length;
+  $('[data-review]').forEach(button => button.onclick = async () => {
+    if (!window.confirm('Подтвердить, что специалист проверил заявку?')) return;
+    try {
+      await request(`/api/tickets/${button.dataset.review}`, { method: 'PATCH', body: JSON.stringify({ status: 'В работе', action: 'Проверено специалистом' }) });
+      await loadTickets();
+      toast('Проверка отмечена');
+    } catch (error) { toast(error.message, false); }
+  });
 }
 
 async function loadKnowledge() {
@@ -57,11 +65,11 @@ async function loadKnowledge() {
 function renderResult(result) {
   const el = $('#analysis-results');
   el.classList.remove('empty');
-  el.innerHTML = `<div class="result-head"><div><h3>Рекомендация готова</h3><p>Проверьте вывод перед сохранением</p></div><div class="confidence"><strong>${Math.round(result.confidence * 100)}%</strong><span>уверенность</span></div></div>
+  el.innerHTML = `<div class="result-head"><div><h3>Рекомендация готова</h3><p>Проверьте вывод перед сохранением</p></div><div class="confidence"><strong>${Math.round(result.confidence * 100)}/100</strong><span>эвристическая оценка</span></div></div>
     <div class="result-tags"><div class="result-tag"><span>КАТЕГОРИЯ</span><strong>${escapeHtml(result.category)}</strong></div><div class="result-tag"><span>ПРИОРИТЕТ / SLA</span><strong class="priority ${result.priority.code.toLowerCase()}">${result.priority.code} · ${result.priority.slaHours} ч</strong></div><div class="result-tag"><span>МАРШРУТ</span><strong>${escapeHtml(result.team)}</strong></div></div>
-    <div class="security-note"><b>✓ Безопасная обработка.</b> Скрыто чувствительных фрагментов: ${result.redaction.findings.reduce((sum, item) => sum + item.count, 0)}. Исходный текст остаётся в заявке.</div>
+    <div class="security-note"><b>Маскирование известных форматов.</b> Скрыто фрагментов: ${result.redaction.findings.reduce((sum, item) => sum + item.count, 0)}. Используйте только вымышленные данные.</div>
     ${result.needsHumanReview ? '<div class="warning">⚠ Нужна обязательная проверка специалистом: низкая определённость или критический инцидент.</div>' : ''}
-    <div class="result-section"><h4>Подходящие инструкции</h4>${result.knowledge.length ? result.knowledge.map(article => `<div class="article"><div><strong>${escapeHtml(article.title)}</strong><span>${escapeHtml(article.id)} · ${escapeHtml(article.category)}</span></div><em>${article.relevance}%</em></div>`).join('') : '<div class="security-note">Точного совпадения нет — соберите дополнительные данные.</div>'}</div>
+    <div class="result-section"><h4>Подходящие инструкции</h4>${result.knowledge.length ? result.knowledge.map(article => `<div class="article"><div><strong>${escapeHtml(article.title)}</strong><span>${escapeHtml(article.id)} · ${escapeHtml(article.category)}</span></div><em>${article.relevance}/100</em></div>`).join('') : '<div class="security-note">Точного совпадения нет — соберите дополнительные данные.</div>'}</div>
     <div class="result-section"><h4>Черновик ответа</h4><div class="draft">${escapeHtml(result.draft)}</div></div>
     <div class="result-actions"><button class="copy-draft">Копировать ответ</button><button class="save-ticket">Сохранить заявку</button></div>`;
   el.querySelector('.copy-draft').onclick = async () => { await navigator.clipboard.writeText(result.draft); toast('Черновик скопирован'); };

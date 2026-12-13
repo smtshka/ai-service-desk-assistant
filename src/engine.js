@@ -94,11 +94,17 @@ function buildDraft({ title, category, priority, articles, masked }) {
 }
 
 export function analyzeTicket(input) {
-  const title = String(input.title ?? '').trim();
-  const description = String(input.description ?? '').trim();
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Ожидается объект заявки');
+  if (typeof input.title !== 'string' || typeof input.description !== 'string') throw new Error('Тема и описание должны быть строками');
+  const title = input.title.trim();
+  const description = input.description.trim();
+  if (!title) throw new Error('Тема заявки обязательна');
+  if (title.length > 200 || description.length > 10000) throw new Error('Превышена длина темы или описания');
   if (!description) throw new Error('Описание заявки обязательно');
   const fullText = `${title}. ${description}`;
-  const redaction = maskSensitive(description);
+  const titleRedaction = maskSensitive(title);
+  const descriptionRedaction = maskSensitive(description);
+  const redaction = { masked: descriptionRedaction.masked, maskedTitle: titleRedaction.masked, findings: [...titleRedaction.findings, ...descriptionRedaction.findings] };
   const classification = classify(fullText);
   const priority = priorityFor(fullText, classification.category);
   const articles = retrieve(fullText, classification.category);
@@ -111,7 +117,7 @@ export function analyzeTicket(input) {
     knowledge: articles.map(({ score, ...article }) => ({ ...article, relevance: Math.min(99, 55 + score * 5) })),
     needsHumanReview: classification.score === 0 || priority.code === 'P1'
   };
-  result.draft = buildDraft({ title, category: result.category, priority, articles, masked: redaction.masked });
+  result.draft = buildDraft({ title: redaction.maskedTitle, category: result.category, priority, articles, masked: redaction.masked });
   return result;
 }
 

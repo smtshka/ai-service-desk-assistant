@@ -1,3 +1,5 @@
+import { maskSensitive } from './engine.js';
+
 const seed = [
   {
     id: 'SD-1042', title: 'Не работает VPN после обновления', requester: 'Анна К.',
@@ -28,9 +30,9 @@ export function createTicket(data, analysis) {
   const now = new Date().toISOString();
   const ticket = {
     id: `SD-${counter}`,
-    title: data.title.trim(),
-    requester: data.requester?.trim() || 'Не указан',
-    description: data.description.trim(),
+    title: analysis.redaction.maskedTitle,
+    requester: typeof data.requester === 'string' ? maskSensitive(data.requester.trim().slice(0, 100)).masked || 'Не указан' : 'Не указан',
+    description: analysis.redaction.masked,
     status: analysis.needsHumanReview ? 'Нужна проверка' : 'Новая',
     createdAt: now,
     analysis,
@@ -46,8 +48,10 @@ export function createTicket(data, analysis) {
 export function updateTicket(id, update) {
   const ticket = tickets.find(item => item.id === id);
   if (!ticket) return null;
-  const allowed = ['status', 'category', 'priority', 'team'];
-  for (const field of allowed) if (update[field] !== undefined) ticket[field] = update[field];
-  ticket.history.push({ at: new Date().toISOString(), action: update.action || 'Решение специалиста сохранено' });
+  const statuses = ['Новая', 'Нужна проверка', 'В работе', 'Ожидает пользователя', 'Закрыта'];
+  if (!update || typeof update !== 'object' || !statuses.includes(update.status)) throw new Error('Недопустимый статус заявки');
+  ticket.status = update.status;
+  const action = typeof update.action === 'string' && update.action.trim() ? maskSensitive(update.action.trim().slice(0, 300)).masked : 'Решение специалиста сохранено';
+  ticket.history.push({ at: new Date().toISOString(), action });
   return ticket;
 }

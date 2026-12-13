@@ -51,6 +51,8 @@ test('supports the ticket lifecycle through the REST API', async () => {
   assert.equal(ticket.analysis.priority.code, 'P1');
   assert.equal(ticket.analysis.redaction.masked.includes('ivan@example.com'), false);
   assert.equal(ticket.analysis.redaction.masked.includes('qwerty123'), false);
+  assert.equal(ticket.description.includes('ivan@example.com'), false);
+  assert.equal(ticket.description.includes('qwerty123'), false);
 
   const updateResponse = await request('PATCH', `/api/tickets/${ticket.id}`, {
     status: 'В работе',

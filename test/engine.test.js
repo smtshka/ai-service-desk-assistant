@@ -29,3 +29,15 @@ test('routes VPN incident and retrieves relevant article', () => {
 test('rejects empty descriptions', () => {
   assert.throws(() => analyzeTicket({ title: 'Пусто', description: ' ' }), /обязательно/);
 });
+
+
+test('redacts ticket title in the local draft and model context', () => {
+  const result = analyzeTicket({ title: 'VPN user@example.com', description: 'Не подключается VPN' });
+  assert.equal(result.redaction.maskedTitle, 'VPN [EMAIL]');
+  assert.ok(!result.draft.includes('user@example.com'));
+});
+
+test('rejects invalid input types and blank title', () => {
+  assert.throws(() => analyzeTicket({ title: 123, description: 'VPN' }), /строками/);
+  assert.throws(() => analyzeTicket({ title: ' ', description: 'VPN' }), /обязательна/);
+});
