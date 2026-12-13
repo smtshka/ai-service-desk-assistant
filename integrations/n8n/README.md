@@ -1,15 +1,13 @@
-# n8n local automation example / Пример автоматизации
+# Пример автоматизации в n8n
 
-A minimal importable workflow: Manual Trigger → HTTP Request → review the response in n8n. It calls the existing local analysis API with a synthetic ticket, without creating a ticket or sending a message. The workflow is inactive by default.
+Схема процесса: ручной запуск → HTTP-запрос → проверка результата в n8n. Запрос передаёт вымышленную заявку в локальный API анализа Helio, не создавая заявку и не отправляя сообщения. Процесс отключён по умолчанию.
 
-1. Run Helio with `npm start` (Node.js 20.19+).
-2. Run n8n locally on the same host, outside a separate container.
-3. Import [helio-triage.json](helio-triage.json) from file in the n8n editor.
-4. Execute manually and inspect the category, priority, knowledge and draft in the output.
-5. For a different deployment topology, configure networking explicitly; do not expose this unauthenticated demo to the public Internet.
+1. Запустите Helio командой `npm start` (Node.js 20.19+).
+2. Запустите n8n локально на том же компьютере, вне отдельного контейнера.
+3. Импортируйте файл [helio-triage.json](helio-triage.json) в редактор n8n.
+4. Запустите процесс вручную и проверьте категорию, приоритет, инструкции и черновик в результате.
+5. При другой схеме развёртывания настройте сеть отдельно. Не открывайте этот прототип без аутентификации для доступа из интернета.
 
-No credentials or real user data are included. The JSON is a reference integration; end-to-end execution in n8n has not yet been verified. This is not an autonomous agent.
+Учётные данные и реальные сведения пользователей не включены. Импорт и полный запуск в n8n пока не проверены. Это пример интеграции, а не автономный агент.
 
-Русский: пример ручного запуска автоматизации в n8n через HTTP API Helio. Используйте синтетические данные и проверяйте результат вручную. Импорт и запуск в n8n ещё требуют проверки.
-
-[HTTP Request documentation](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/) · [Import/export](https://docs.n8n.io/workflows/export-import/)
+[Документация HTTP-запросов](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/) · [Импорт и экспорт](https://docs.n8n.io/workflows/export-import/)
