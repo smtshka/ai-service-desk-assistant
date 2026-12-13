@@ -31,6 +31,19 @@
         260,
         0
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\nif (result.category !== 'Сеть и VPN' || !result.previewId || !result.draft || !Array.isArray(result.knowledge)) throw new Error('Unexpected Helio response');\nreturn [{ json: { category: result.category, priority: result.priority.code, needsHumanReview: result.needsHumanReview, knowledgeIds: result.knowledge.map(k => k.id), nextStep: 'Проверка специалистом; автоматическое сохранение отключено' } }];"
+      },
+      "id": "411fb3c1-195a-421c-b3a1-f3d737af56d1",
+      "name": "Validate and prepare review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
     }
   ],
   "connections": {
@@ -44,10 +57,22 @@
           }
         ]
       ]
+    },
+    "Analyze synthetic ticket": {
+      "main": [
+        [
+          {
+            "node": "Validate and prepare review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
   "settings": {
     "executionOrder": "v1"
-  }
+  },
+  "id": "HelioTriageDemo1"
 }
