@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,19 +33,23 @@ const previews = new Map();
 const previewTtlMs = 10 * 60 * 1000;
 const maxPreviews = 100;
 
+function fingerprint(data) {
+  return createHash('sha256').update(JSON.stringify([data.title, data.description])).digest('hex');
+}
+
 function rememberPreview(data, analysis) {
   const now = Date.now();
   for (const [id, entry] of previews) if (entry.expiresAt <= now) previews.delete(id);
   while (previews.size >= maxPreviews) previews.delete(previews.keys().next().value);
   const id = randomUUID();
-  previews.set(id, { title: data.title, description: data.description, analysis, expiresAt: now + previewTtlMs });
+  previews.set(id, { fingerprint: fingerprint(data), analysis, expiresAt: now + previewTtlMs });
   return id;
 }
 
 function consumePreview(data) {
   const entry = previews.get(data.previewId);
   if (!entry || entry.expiresAt <= Date.now() ||
-      entry.title !== data.title || entry.description !== data.description) {
+      entry.fingerprint !== fingerprint(data)) {
     throw new Error('Предпросмотр устарел или заявка изменена. Повторите анализ.');
   }
   previews.delete(data.previewId);
