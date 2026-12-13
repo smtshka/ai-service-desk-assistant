@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helio — открытая демонстрация</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#172d28;font:16px/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:40px 20px}header{margin-bottom:26px}h1{font-size:clamp(34px,6vw,54px);margin:8px 0;letter-spacing:-.04em}h2{font-size:21px;margin-top:0}.tag{color:#17664e;font-size:14px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}.card{background:white;border:1px solid #d5e0dc;border-radius:20px;padding:24px}label{display:block;font-weight:600;margin:12px 0 6px}select,button{font:inherit;border:1px solid #b8cbc3;border-radius:10px;padding:10px;background:white;color:#17382d}select{width:100%}button{cursor:pointer}button.primary{background:#17664e;color:white;border:0;margin-top:20px}button:disabled{opacity:.5;cursor:default}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f3;padding:16px;border-radius:10px;font:inherit}a{color:#17664e}small{color:#52645e}footer{margin-top:24px}ul{padding-left:22px}#status{font-weight:650}
+</style>
+</head>
+<body><main>
+<header><p class="tag">HELIO / ДЕМО</p><h1>Разбор обращений техподдержки</h1><p>Открытая версия работает полностью в браузере на готовых вымышленных заявках. Использует тот же локальный движок, что и серверный проект, без LLM API, личных данных и общего хранилища.</p></header>
+<div class="grid">
+<section class="card"><h2>Учебная заявка</h2><label for="scenario">Сценарий</label><select id="scenario"><option value="vpn">VPN и DNS</option><option value="security">Подозрительное письмо</option><option value="access">Блокировка учётной записи</option></select><pre id="input"></pre><button id="analyze" class="primary" type="button">Проанализировать</button></section>
+<section class="card" aria-live="polite"><h2>Рекомендация</h2><p id="status">Выберите сценарий и запустите анализ.</p><div id="result" hidden><p><strong id="route"></strong></p><p id="mask"></p><h3>Инструкции</h3><ul id="knowledge"></ul><h3>Черновик ответа</h3><pre id="draft"></pre><button id="approve" type="button">Отметить ручную проверку</button></div></section>
+</div>
+<footer><small>Проверка отмечается только в памяти вкладки. Это не аутентификация и не создание рабочей заявки. <a href="https://github.com/smtshka/ai-service-desk-assistant">Исходный код и запуск полного сервиса</a>.</small></footer>
+<script type="module" src="./app.js"></script>
+</main></body></html>
