@@ -1,7 +1,7 @@
-# Evaluation / Оценка качества
+# Оценка качества
 
-Run `npm run evaluate` to print category, priority and joint accuracy on the hand-authored synthetic fixtures in [cases.json](../eval/cases.json). The numerator is the number of exact matches and the denominator is the number of fixtures; each mismatch is printed with expected and actual labels. CI also runs this command.
+Команда `npm run evaluate` выводит точность определения категории, приоритета и их совместного определения на подготовленных синтетических примерах из [cases.json](../eval/cases.json). Точность рассчитывается как число точных совпадений, делённое на число примеров. Для каждого несовпадения выводятся ожидаемая и фактическая метки. Команда также запускается в автоматических проверках.
 
-This is a smoke evaluation of deterministic rules, not an independently labeled benchmark and not a measurement of LLM answer quality. Fixtures were written with knowledge of the system, so results must not be generalized to actual requests. The command reports errors without failing CI solely on a metric threshold; unit and integration tests remain the regression gate.
+Это предварительная проверка детерминированных правил, а не независимый набор для оценки или измерение качества ответов языковой модели. Примеры составлены с учётом правил системы, поэтому результаты нельзя переносить на реальные заявки. Команда сообщает об ошибках, но сама по себе не останавливает автоматические проверки из-за значения метрики; регрессии контролируются модульными и интеграционными тестами.
 
 Для следующего этапа: независимая разметка новых сценариев, оценка точности по категориям, проверка черновиков экспертами, замер времени выполнения задачи. Реальные данные и бизнес-эффект не заявлены.
