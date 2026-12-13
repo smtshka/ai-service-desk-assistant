@@ -32,6 +32,7 @@ export function createTicket(data, analysis) {
     id: `SD-${counter}`,
     title: analysis.redaction.maskedTitle,
     requester: typeof data.requester === 'string' ? maskSensitive(data.requester.trim().slice(0, 100)).masked || 'Не указан' : 'Не указан',
+    channel: ['Портал', 'Почта', 'Телефон'].includes(data.channel) ? data.channel : 'Не указан',
     description: analysis.redaction.masked,
     status: analysis.needsHumanReview ? 'Нужна проверка' : 'Новая',
     createdAt: now,
