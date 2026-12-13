@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,17 +28,42 @@ async function body(req) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
+// Short-lived local previews preserve the draft the user actually reviewed.
+const previews = new Map();
+const previewTtlMs = 10 * 60 * 1000;
+const maxPreviews = 100;
+
+function rememberPreview(data, analysis) {
+  const now = Date.now();
+  for (const [id, entry] of previews) if (entry.expiresAt <= now) previews.delete(id);
+  while (previews.size >= maxPreviews) previews.delete(previews.keys().next().value);
+  const id = randomUUID();
+  previews.set(id, { title: data.title, description: data.description, analysis, expiresAt: now + previewTtlMs });
+  return id;
+}
+
+function consumePreview(data) {
+  const entry = previews.get(data.previewId);
+  if (!entry || entry.expiresAt <= Date.now() ||
+      entry.title !== data.title || entry.description !== data.description) {
+    throw new Error('Предпросмотр устарел или заявка изменена. Повторите анализ.');
+  }
+  previews.delete(data.previewId);
+  return entry.analysis;
+}
+
 async function api(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/health') return json(res, 200, { status: 'ok', mode: process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL ? 'hybrid' : 'local', version: '1.0.0' });
   if (req.method === 'GET' && url.pathname === '/api/tickets') return json(res, 200, { items: listTickets() });
   if (req.method === 'GET' && url.pathname === '/api/knowledge') return json(res, 200, { items: getKnowledgeBase() });
   if (req.method === 'POST' && url.pathname === '/api/analyze') {
     const data = await body(req);
-    return json(res, 200, await enhanceWithLlm(analyzeTicket(data)));
+    const analysis = await enhanceWithLlm(analyzeTicket(data));
+    return json(res, 200, { ...analysis, previewId: rememberPreview(data, analysis) });
   }
   if (req.method === 'POST' && url.pathname === '/api/tickets') {
     const data = await body(req);
-    const analysis = await enhanceWithLlm(analyzeTicket(data));
+    const analysis = data?.previewId !== undefined ? consumePreview(data) : await enhanceWithLlm(analyzeTicket(data));
     return json(res, 201, createTicket(data, analysis));
   }
   const match = url.pathname.match(/^\/api\/tickets\/(SD-\d+)$/);

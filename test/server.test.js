@@ -69,3 +69,18 @@ test('supports the ticket lifecycle through the REST API', async () => {
   assert.equal(pageResponse.status, 200);
   assert.match(pageResponse.body.toString('utf8'), /Helio — AI Service Desk/);
 });
+
+test('saves the reviewed preview once without generating a different draft', async () => {
+  const payload = { title: 'Не работает VPN', description: 'После обновления ошибка DNS' };
+  const response = await request('POST', '/api/analyze', payload);
+  assert.equal(response.status, 200);
+  const preview = JSON.parse(response.body);
+  assert.ok(preview.previewId);
+  const changed = await request('POST', '/api/tickets', { ...payload, description: 'Изменённый текст', previewId: preview.previewId });
+  assert.equal(changed.status, 422);
+  const saved = await request('POST', '/api/tickets', { ...payload, previewId: preview.previewId });
+  assert.equal(saved.status, 201);
+  assert.equal(JSON.parse(saved.body).analysis.draft, preview.draft);
+  const duplicate = await request('POST', '/api/tickets', { ...payload, previewId: preview.previewId });
+  assert.equal(duplicate.status, 422);
+});

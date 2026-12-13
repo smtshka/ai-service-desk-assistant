@@ -110,3 +110,9 @@ Stepan Toporkov — Information Security student interested in AI/ML, process au
 ## License
 
 MIT
+
+## Reproducible evaluation and automation
+
+- `npm run evaluate` reports exact-match category and priority accuracy on disclosed synthetic smoke cases; see [methodology and limitations](docs/evaluation.md).
+- [Local n8n workflow example](integrations/n8n/README.md): importable HTTP integration, not yet verified end-to-end in n8n.
+- The UI saves the reviewed draft using a one-time preview ID (up to 10 minutes) rather than calling the LLM again. Use only synthetic data: temporary previews reside in memory.

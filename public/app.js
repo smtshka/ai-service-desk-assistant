@@ -1,6 +1,8 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 let lastAnalysis = null;
+let lastAnalyzedInput = null;
+let saving = false;
 let tickets = [];
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' })[char]);
@@ -65,7 +67,7 @@ async function loadKnowledge() {
 function renderResult(result) {
   const el = $('#analysis-results');
   el.classList.remove('empty');
-  el.innerHTML = `<div class="result-head"><div><h3>Рекомендация готова</h3><p>Проверьте вывод перед сохранением</p></div><div class="confidence"><strong>${Math.round(result.confidence * 100)}/100</strong><span>эвристическая оценка</span></div></div>
+  el.innerHTML = `<div class="result-head"><div><h3>Рекомендация готова</h3><p>Проверьте вывод перед сохранением · ${escapeHtml(({ local: 'локальный режим', hybrid: 'LLM-режим', 'local-fallback': 'локальный резерв' })[result.processingMode] || 'локальный режим')}</p></div><div class="confidence"><strong>${Math.round(result.confidence * 100)}/100</strong><span>эвристическая оценка</span></div></div>
     <div class="result-tags"><div class="result-tag"><span>КАТЕГОРИЯ</span><strong>${escapeHtml(result.category)}</strong></div><div class="result-tag"><span>ПРИОРИТЕТ / SLA</span><strong class="priority ${result.priority.code.toLowerCase()}">${result.priority.code} · ${result.priority.slaHours} ч</strong></div><div class="result-tag"><span>МАРШРУТ</span><strong>${escapeHtml(result.team)}</strong></div></div>
     <div class="security-note"><b>Маскирование известных форматов.</b> Скрыто фрагментов: ${result.redaction.findings.reduce((sum, item) => sum + item.count, 0)}. Используйте только вымышленные данные.</div>
     ${result.needsHumanReview ? '<div class="warning">⚠ Нужна обязательная проверка специалистом: низкая определённость или критический инцидент.</div>' : ''}
@@ -79,24 +81,39 @@ function renderResult(result) {
 async function analyze(event) {
   event.preventDefault();
   const button = $('.analyze-button');
+  if (button.disabled || saving) return;
+  lastAnalysis = null;
+  lastAnalyzedInput = null;
   button.disabled = true;
   button.innerHTML = '<span>✦</span> Анализируем…';
   try {
     const data = Object.fromEntries(new FormData(event.currentTarget));
     lastAnalysis = await request('/api/analyze', { method: 'POST', body: JSON.stringify(data) });
+    lastAnalyzedInput = { title: data.title, description: data.description };
     renderResult(lastAnalysis);
   } catch (error) { toast(error.message, false); }
   finally { button.disabled = false; button.innerHTML = '<span>✦</span> Проанализировать заявку <kbd>Ctrl ↵</kbd>'; }
 }
 
 async function saveTicket() {
+  if (saving) return;
+  const data = Object.fromEntries(new FormData($('#ticket-form')));
+  if (!lastAnalysis?.previewId || data.title !== lastAnalyzedInput?.title || data.description !== lastAnalyzedInput?.description) {
+    toast('Заявка изменилась. Повторите анализ.', false);
+    return;
+  }
+  saving = true;
+  const button = $('.save-ticket');
+  if (button) button.disabled = true;
   try {
-    const data = Object.fromEntries(new FormData($('#ticket-form')));
-    const created = await request('/api/tickets', { method: 'POST', body: JSON.stringify(data) });
+    const created = await request('/api/tickets', { method: 'POST', body: JSON.stringify({ ...data, previewId: lastAnalysis.previewId }) });
+    lastAnalysis = null;
+    lastAnalyzedInput = null;
     toast(`${created.id} сохранена`);
     await loadTickets();
-    setTimeout(() => showView('tickets'), 650);
+    showView('tickets');
   } catch (error) { toast(error.message, false); }
+  finally { saving = false; if (button) button.disabled = false; }
 }
 
 function toast(message, success = true) {

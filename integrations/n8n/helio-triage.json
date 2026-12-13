@@ -1,0 +1,53 @@
+{
+  "name": "Helio - local ticket triage demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1d433b43-9aa4-4021-a1b1-0ab229a27de0",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3000/api/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"title\":\"VPN не подключается\",\"description\":\"После обновления ошибка DNS. Вымышленное обращение.\"}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "be417cab-703b-48ca-9b5b-1ae73836d361",
+      "name": "Analyze synthetic ticket",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Analyze synthetic ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

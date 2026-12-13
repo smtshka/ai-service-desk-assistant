@@ -1,0 +1,110 @@
+[
+  {
+    "id": "vpn",
+    "title": "VPN не подключается",
+    "description": "Ошибка DNS, пропало сетевое подключение",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "access",
+    "title": "Заблокирована учётная запись",
+    "description": "Не удаётся выполнить вход, забыли пароль",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "mail",
+    "title": "Не приходит почта",
+    "description": "Не поступают письма в Outlook",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "print",
+    "title": "Не печатает принтер",
+    "description": "Печать на принтере недоступна",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "software",
+    "title": "Ошибка запуска приложения",
+    "description": "Программа зависает при запуске",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "general",
+    "title": "Вопрос по расписанию",
+    "description": "Хотелось бы уточнить часы работы",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "security",
+    "title": "Подозрение на фишинг",
+    "description": "Получено фишинговое письмо",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "major",
+    "title": "Массовый сбой VPN",
+    "description": "VPN и сеть не работают у всех",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "priority",
+    "title": "Нет доступа к учётной записи",
+    "description": "Не выполняется вход, нет доступа",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P2"
+    }
+  },
+  {
+    "id": "mail2",
+    "title": "Ошибка SMTP",
+    "description": "Outlook не отправляет письма через SMTP",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "print2",
+    "title": "Сканер не работает",
+    "description": "Драйвер сканера не видит устройство",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "software2",
+    "title": "Обновление программы",
+    "description": "Приложение зависает после обновления",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  }
+]
