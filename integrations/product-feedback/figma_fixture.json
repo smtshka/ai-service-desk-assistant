@@ -1,0 +1,39 @@
+{
+  "comments": [
+    {
+      "id": "demo-01",
+      "message": "Сложно найти поиск в меню",
+      "resolved_at": null
+    },
+    {
+      "id": "demo-02",
+      "message": "Navigation: неясно, где текущий раздел",
+      "resolved_at": null
+    },
+    {
+      "id": "demo-03",
+      "message": "Слишком низкий контраст текста",
+      "resolved_at": null
+    },
+    {
+      "id": "demo-04",
+      "message": "Поле телефона требует подсказки",
+      "resolved_at": null
+    },
+    {
+      "id": "demo-05",
+      "message": "Пустое состояние без объяснения",
+      "resolved_at": null
+    },
+    {
+      "id": "demo-06",
+      "message": "Нужно обсудить с командой",
+      "resolved_at": null
+    },
+    {
+      "id": "demo-07",
+      "message": "Шрифт исправлен",
+      "resolved_at": "2026-12-01T10:00:00Z"
+    }
+  ]
+}
