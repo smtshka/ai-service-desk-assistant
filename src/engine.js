@@ -56,8 +56,10 @@ function classify(text) {
 function priorityFor(text, category) {
   const normalized = text.toLowerCase();
   // Explicit negation or scheduled antivirus maintenance alone is not evidence of an incident.
-  const signals = normalized.replace(/(?:это\s+)?не\s+фишинг(?:[а-яё]*)/gu, '')
-    .replace(/планов[а-яё]*\s+обновлен[а-яё]*\s+антивирус[а-яё]*/gu, '');
+  const signals = normalized.replace(/(?:это\s+)?не\s+(?:фишинг|вирус|взлом)(?:[а-яё]*)/gu, '')
+    .replace(/планов[а-яё]*\s+обновлен[а-яё]*\s+антивирус[а-яё]*/gu, '')
+    .replace(/(?:фишинг|вирус|взлом)[а-яё]*\s+не\s+подтвердил[а-яё]*/gu, '')
+    .replace(/ложн[а-яё]*\s+срабатывани[а-яё]*\s+антивирус[а-яё]*/gu, '');
   if (security.some(word => signals.includes(word))) return { code: 'P1', label: 'Критический', slaHours: 1, reason: 'Есть признаки ИБ-инцидента' };
   if (urgent.some(word => normalized.includes(word))) return { code: 'P1', label: 'Критический', slaHours: 1, reason: 'Массовый сбой или простой' };
   if (high.some(word => normalized.includes(word))) return { code: 'P2', label: 'Высокий', slaHours: 4, reason: 'Работа пользователя существенно ограничена' };
@@ -74,11 +76,6 @@ function retrieve(text, category) {
     const categoryBoost = article.category === category ? 4 : 0;
     return { ...article, score: tagScore + titleScore + categoryBoost };
   }).filter(item => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
-}
-
-function confidence(categoryScore, articles) {
-  const raw = 0.54 + Math.min(categoryScore, 3) * 0.1 + (articles[0]?.score ?? 0) * 0.018;
-  return Math.min(0.96, Number(raw.toFixed(2)));
 }
 
 function buildDraft({ title, category, priority, articles, masked }) {
@@ -121,9 +118,9 @@ export function analyzeTicket(input) {
     category: classification.category,
     team: classification.team,
     priority,
-    confidence: confidence(classification.score, articles),
+    matchedRuleCount: classification.score,
     redaction,
-    knowledge: articles.map(({ score, ...article }) => ({ ...article, relevance: Math.min(99, 55 + score * 5) })),
+    knowledge: articles.map(({ score, ...article }) => ({ ...article, matchScore: score })),
     needsHumanReview: classification.score < 2 || classification.ambiguous || priority.code === 'P1'
   };
   result.draft = buildDraft({ title: redaction.maskedTitle, category: result.category, priority, articles, masked: redaction.masked });
