@@ -8,6 +8,7 @@ import { enhanceWithLlm } from './llm.js';
 
 const root = fileURLToPath(new URL('../public/', import.meta.url));
 const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || '127.0.0.1';
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 
 function json(res, status, body) {
@@ -32,11 +33,11 @@ async function api(req, res, url) {
   if (req.method === 'GET' && url.pathname === '/api/knowledge') return json(res, 200, { items: getKnowledgeBase() });
   if (req.method === 'POST' && url.pathname === '/api/analyze') {
     const data = await body(req);
-    return json(res, 200, await enhanceWithLlm(analyzeTicket(data), data));
+    return json(res, 200, await enhanceWithLlm(analyzeTicket(data)));
   }
   if (req.method === 'POST' && url.pathname === '/api/tickets') {
     const data = await body(req);
-    const analysis = await enhanceWithLlm(analyzeTicket(data), data);
+    const analysis = await enhanceWithLlm(analyzeTicket(data));
     return json(res, 201, createTicket(data, analysis));
   }
   const match = url.pathname.match(/^\/api\/tickets\/(SD-\d+)$/);
@@ -75,4 +76,4 @@ export async function handleRequest(req, res) {
 
 export const server = createServer(handleRequest);
 
-if (process.env.NODE_ENV !== 'test') server.listen(port, () => console.log(`AI Service Desk Assistant: http://localhost:${port}`));
+if (process.env.NODE_ENV !== 'test') server.listen(port, host, () => console.log(`AI Service Desk Assistant: http://${host}:${port}`));

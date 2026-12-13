@@ -15,7 +15,7 @@ Service desks process many repetitive requests, while fully automated decisions 
 - explainable local rules for category, priority, and SLA;
 - retrieval over a local knowledge base;
 - an optional LLM used only to improve the response draft;
-- mandatory human review for P1 and uncertain cases;
+- review flag for P1 and uncertain cases;
 - pattern-based redaction of supported email, phone, password and token formats in both title and description before an external call.
 
 ## Features
@@ -58,7 +58,7 @@ Node.js 20.19+ is required. There are no external npm dependencies.
 npm start
 ```
 
-Open `http://localhost:3000` and run the test suite with `npm test`.
+Open `http://127.0.0.1:3000` (loopback only by default) and run the test suite with `npm test`.
 
 ### Optional LLM mode
 

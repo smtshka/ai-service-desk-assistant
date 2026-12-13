@@ -63,6 +63,8 @@ test('supports the ticket lifecycle through the REST API', async () => {
   assert.equal(updated.status, 'В работе');
   assert.equal(updated.history.at(-1).action, 'Проверено специалистом');
 
+  const rejected = await request('PATCH', `/api/tickets/${ticket.id}`, { status: 'invalid' });
+  assert.equal(rejected.status, 422);
   const pageResponse = await request('GET', '/');
   assert.equal(pageResponse.status, 200);
   assert.match(pageResponse.body.toString('utf8'), /Helio — AI Service Desk/);
