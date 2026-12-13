@@ -105,4 +105,6 @@ npm run test:e2e
 
 ## Автономное демо
 
+[Открыть опубликованную демонстрацию Helio](https://smtshka.github.io/ai-service-desk-assistant/demo/) · [Успешная публикация](https://github.com/smtshka/ai-service-desk-assistant/actions/runs/49160873480).
+
 `node scripts/build-demo.mjs` собирает отдельную статическую версию в `dist-demo/`. Она использует тот же локальный движок, только готовые вымышленные заявки, не отправляет их на сервер и не вызывает LLM. Для публикации предусмотрен workflow `pages.yml`; состояние деплоя проверяется отдельно в GitHub Actions. Это демонстрация алгоритма, а не размещение полного API.
