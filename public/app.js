@@ -71,7 +71,7 @@ function renderResult(result) {
     <div class="result-tags"><div class="result-tag"><span>КАТЕГОРИЯ</span><strong>${escapeHtml(result.category)}</strong></div><div class="result-tag"><span>ПРИОРИТЕТ / SLA</span><strong class="priority ${result.priority.code.toLowerCase()}">${result.priority.code} · ${result.priority.slaHours} ч</strong></div><div class="result-tag"><span>МАРШРУТ</span><strong>${escapeHtml(result.team)}</strong></div></div>
     <div class="security-note"><b>Маскирование известных форматов.</b> Скрыто фрагментов: ${result.redaction.findings.reduce((sum, item) => sum + item.count, 0)}. Используйте только вымышленные данные.</div>
     ${result.needsHumanReview ? '<div class="warning">⚠ Нужна обязательная проверка специалистом: недостаточно данных, неоднозначная категория или критический инцидент.</div>' : ''}
-    <div class="result-section"><h4>Подходящие инструкции</h4>${result.knowledge.length ? result.knowledge.map(article => `<div class="article"><div><strong>${escapeHtml(article.title)}</strong><span>${escapeHtml(article.id)} · ${escapeHtml(article.category)}</span></div><em>${article.relevance}/100</em></div>`).join('') : '<div class="security-note">Точного совпадения нет — соберите дополнительные данные.</div>'}</div>
+    <div class="result-section"><h4>Подходящие инструкции</h4>${result.knowledge.length ? result.knowledge.map(article => `<div class="article"><div><strong>${escapeHtml(article.title)}</strong><span>${escapeHtml(article.id)} · ${escapeHtml(article.category)}</span></div><em>${escapeHtml(article.matchScore ?? article.relevance)} балл. правил</em></div>`).join('') : '<div class="security-note">Точного совпадения нет — соберите дополнительные данные.</div>'}</div>
     <div class="result-section"><h4>Черновик ответа</h4><div class="draft">${escapeHtml(result.draft)}</div></div>
     <div class="result-actions"><button class="copy-draft">Копировать ответ</button><button class="save-ticket">Сохранить заявку</button></div>`;
   el.querySelector('.copy-draft').onclick = async () => { await navigator.clipboard.writeText(result.draft); toast('Черновик скопирован'); };
@@ -89,7 +89,7 @@ async function analyze(event) {
   try {
     const data = Object.fromEntries(new FormData(event.currentTarget));
     lastAnalysis = await request('/api/analyze', { method: 'POST', body: JSON.stringify(data) });
-    lastAnalyzedInput = { title: data.title, description: data.description };
+    lastAnalyzedInput = data;
     renderResult(lastAnalysis);
   } catch (error) { toast(error.message, false); }
   finally { button.disabled = false; button.innerHTML = '<span>✦</span> Проанализировать заявку <kbd>Ctrl ↵</kbd>'; }
@@ -98,7 +98,7 @@ async function analyze(event) {
 async function saveTicket() {
   if (saving) return;
   const data = Object.fromEntries(new FormData($('#ticket-form')));
-  if (!lastAnalysis?.previewId || data.title !== lastAnalyzedInput?.title || data.description !== lastAnalyzedInput?.description) {
+  if (!lastAnalysis?.previewId || ['title', 'description', 'requester', 'channel'].some(key => data[key] !== lastAnalyzedInput?.[key])) {
     toast('Заявка изменилась. Повторите анализ.', false);
     return;
   }
