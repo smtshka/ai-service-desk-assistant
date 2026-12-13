@@ -1,7 +1,9 @@
 import json
 import unittest
 from unittest.mock import patch, MagicMock
-from figma_review import create_review, read_comments
+from urllib.error import HTTPError
+from urllib.request import Request
+from figma_review import NoRedirect, create_review, read_comments
 
 
 class FigmaReviewTests(unittest.TestCase):
@@ -18,6 +20,7 @@ class FigmaReviewTests(unittest.TestCase):
     @patch("figma_review.urlopen")
     def test_read_only_api_adapter(self, mock_open):
         response = MagicMock()
+        response.headers.get_content_type.return_value = "application/json"
         response.read.return_value = b'{"comments":[{"id":"c1","message":"contrast"}]}'
         mock_open.return_value.__enter__.return_value = response
         result = create_review("DemoKey")
@@ -27,6 +30,32 @@ class FigmaReviewTests(unittest.TestCase):
         self.assertEqual(result["source"], "figma")
         self.assertEqual(result["backlog_drafts"][0]["evidence_ids"], ["c1"])
         self.assertNotIn("fixture-token", json.dumps(result))
+
+
+    @patch.dict("os.environ", {"FIGMA_FILE_KEY": "DemoKey", "FIGMA_TOKEN": "fixture-token"})
+    @patch("figma_review.urlopen")
+    def test_rejects_malformed_api_responses(self, mock_open):
+        response = MagicMock()
+        response.headers.get_content_type.return_value = "application/json"
+        mock_open.return_value.__enter__.return_value = response
+        for body in (b'{}', b'{"comments": null}', b'{"comments": ["invalid"]}',
+                     b'[]', b'not-json', b'\xff'):
+            with self.subTest(body=body):
+                response.read.return_value = body
+                with self.assertRaisesRegex(RuntimeError, "^Некорректный ответ Figma API$"):
+                    create_review("DemoKey")
+        response.headers.get_content_type.return_value = "text/html"
+        with self.assertRaisesRegex(RuntimeError, "^Некорректный ответ Figma API$"):
+            create_review("DemoKey")
+
+    def test_redirect_is_rejected(self):
+        request = Request("https://api.figma.com/v1/files/DemoKey/comments")
+        for code in (301, 302, 303, 307, 308):
+            with self.subTest(code=code):
+                with self.assertRaises(HTTPError) as error:
+                    NoRedirect().redirect_request(request, None, code, "Redirect", {},
+                                                  "https://example.invalid/")
+                self.assertEqual(error.exception.code, code)
 
     @patch.dict("os.environ", {"FIGMA_FILE_KEY": "DemoKey"}, clear=True)
     @patch("figma_review.urlopen")
