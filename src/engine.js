@@ -17,6 +17,12 @@ export function maskSensitive(text = '') {
   const findings = [];
   let masked = String(text);
   const patterns = [
+    { type: 'bearer', regex: /\bBearer\s+[A-Za-z0-9._~+\/=-]+/gi, value: 'Bearer [SECRET]' },
+    { type: 'jwt', regex: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, value: '[SECRET]' },
+    { type: 'providerKey', regex: /\b(?:sk-[A-Za-z0-9_-]{8,}|gh[pousr]_[A-Za-z0-9_]{12,})\b/g, value: '[SECRET]' },
+    { type: 'account', regex: /(?<!\d)\d{20}(?!\d)/g, value: '[ACCOUNT]' },
+    { type: 'card', regex: /(?<!\d)(?:\d[ -]?){12,18}\d(?![ -]?\d)/g, value: '[CARD]' },
+    { type: 'ipv4', regex: /\b(?:\d{1,3}\.){3}\d{1,3}\b/g, value: '[IP]' },
     { type: 'email', regex: /[\w.+-]+@[\w.-]+\.[A-Za-zА-Яа-я]{2,}/gu, value: '[EMAIL]' },
     { type: 'phone', regex: /(?:\+7|8)[\s()-]*\d{3}[\s()-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}/g, value: '[PHONE]' },
     { type: 'password', regex: /((?:пароль|password|pwd)\s*[:=]\s*)\S+/giu, value: '$1[PASSWORD]' },
@@ -44,12 +50,15 @@ function classify(text) {
     score: rule.words.reduce((sum, word) => sum + (normalized.includes(word) ? 1 : 0), 0)
   })).sort((a, b) => b.score - a.score);
   const best = scored[0];
-  return best.score ? best : { category: 'Общее обращение', team: 'Service Desk L1', score: 0 };
+  return best.score ? { ...best, ambiguous: scored[1].score === best.score } : { category: 'Общее обращение', team: 'Service Desk L1', score: 0, ambiguous: true };
 }
 
 function priorityFor(text, category) {
   const normalized = text.toLowerCase();
-  if (security.some(word => normalized.includes(word))) return { code: 'P1', label: 'Критический', slaHours: 1, reason: 'Есть признаки ИБ-инцидента' };
+  // Explicit negation or scheduled antivirus maintenance alone is not evidence of an incident.
+  const signals = normalized.replace(/(?:это\s+)?не\s+фишинг(?:[а-яё]*)/gu, '')
+    .replace(/планов[а-яё]*\s+обновлен[а-яё]*\s+антивирус[а-яё]*/gu, '');
+  if (security.some(word => signals.includes(word))) return { code: 'P1', label: 'Критический', slaHours: 1, reason: 'Есть признаки ИБ-инцидента' };
   if (urgent.some(word => normalized.includes(word))) return { code: 'P1', label: 'Критический', slaHours: 1, reason: 'Массовый сбой или простой' };
   if (high.some(word => normalized.includes(word))) return { code: 'P2', label: 'Высокий', slaHours: 4, reason: 'Работа пользователя существенно ограничена' };
   if (category === 'Общее обращение') return { code: 'P4', label: 'Низкий', slaHours: 24, reason: 'Влияние на работу не подтверждено' };
@@ -115,7 +124,7 @@ export function analyzeTicket(input) {
     confidence: confidence(classification.score, articles),
     redaction,
     knowledge: articles.map(({ score, ...article }) => ({ ...article, relevance: Math.min(99, 55 + score * 5) })),
-    needsHumanReview: classification.score === 0 || priority.code === 'P1'
+    needsHumanReview: classification.score < 2 || classification.ambiguous || priority.code === 'P1'
   };
   result.draft = buildDraft({ title: redaction.maskedTitle, category: result.category, priority, articles, masked: redaction.masked });
   return result;
