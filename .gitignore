@@ -3,3 +3,6 @@ node_modules/
 coverage/
 *.log
 .DS_Store
+dist-demo/
+test-results/
+playwright-report/
