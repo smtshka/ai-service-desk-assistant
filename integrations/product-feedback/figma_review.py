@@ -5,7 +5,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, HTTPRedirectHandler, build_opener
 
 FIXTURE = Path(__file__).with_name("figma_fixture.json")
 THEMES = {
@@ -16,9 +16,25 @@ THEMES = {
 }
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(req.full_url, code, "Redirect disabled", headers, fp)
+
+
+urlopen = build_opener(NoRedirect()).open
+
+
+def validate_payload(payload):
+    if (not isinstance(payload, dict)
+            or not isinstance(payload.get("comments"), list)
+            or any(not isinstance(item, dict) for item in payload["comments"])):
+        raise RuntimeError("Некорректный ответ Figma API")
+    return payload
+
+
 def read_comments(file_key=None):
     if file_key is None:
-        return json.loads(FIXTURE.read_text(encoding="utf-8")), "synthetic"
+        return validate_payload(json.loads(FIXTURE.read_text(encoding="utf-8"))), "synthetic"
     if not re.fullmatch(r"[A-Za-z0-9]{1,128}", file_key):
         raise ValueError("Укажите только ключ файла Figma")
     # Explicit local allowlist prevents a model from choosing arbitrary files.
@@ -33,17 +49,25 @@ def read_comments(file_key=None):
     )
     try:
         with urlopen(request, timeout=15) as response:
+            if response.headers.get_content_type() != "application/json":
+                raise RuntimeError("Некорректный ответ Figma API")
             payload = response.read(2_000_001)
             if len(payload) > 2_000_000:
                 raise ValueError("Ответ Figma слишком большой")
-            return json.loads(payload), "figma"
+            try:
+                decoded = json.loads(payload)
+            except (ValueError, RecursionError):
+                raise RuntimeError("Некорректный ответ Figma API") from None
+            return validate_payload(decoded), "figma"
     except HTTPError as exc:
+        exc.close()
         raise RuntimeError(f"Figma API: HTTP {exc.code}") from None
     except URLError:
         raise RuntimeError("Figma API недоступен") from None
 
 
 def review_comments(payload, source):
+    validate_payload(payload)
     groups = defaultdict(list)
     seen = set()
     for item in payload["comments"]:
