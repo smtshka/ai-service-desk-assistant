@@ -29,6 +29,6 @@ No user study or measured time saving is claimed. These are evaluation proposals
 
 ## Next iteration / Следующий этап
 
-A similar workflow could support product designers and analysts: collect feedback, group recurring themes, retrieve research notes and prepare a reviewable summary. This is a proposed adaptation, not an implemented feature.
+A similar workflow could support product designers and analysts: collect feedback, group recurring themes, retrieve research notes and prepare a reviewable summary. Helio's core does not implement that workflow. A separate [local MCP feedback example](../integrations/product-feedback/README.md) demonstrates read-only tools for a synthetic, pre-labeled dataset; no real user study or autonomous agent is claimed.
 
-Potential integrations: an n8n workflow or a design-tool API, authenticated deployment and persistent storage. These are not included in the current MVP.
+A [local n8n example](../integrations/n8n/README.md) is available separately (execution in n8n not verified). A design-tool API, authenticated deployment and persistent storage remain future work.
