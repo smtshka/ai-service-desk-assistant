@@ -1,10 +1,10 @@
-# Product Feedback Assistant — local MCP demo
+# Product Feedback Assistant
 
-A small, separate Python integration for a product designer or analyst: an MCP host can list themes from pre-labeled feedback, read supporting evidence, and draft a reviewable backlog proposal. The bundled dataset is fictional; theme labels are provided, not inferred by an LLM.
+Локальный MCP-сервер на Python для работы с отзывами о продукте. В комплекте восемь вымышленных отзывов с готовыми метками тем. MCP-клиент может получить список тем, прочитать отзывы и предложить задачу для бэклога со ссылками на исходные примеры.
 
-## Setup
+## Запуск / Setup
 
-Python 3.11+. From the repository root:
+Python 3.11+.
 
 ```bash
 cd integrations/product-feedback
@@ -15,21 +15,23 @@ python -m unittest -v
 python server.py
 ```
 
-The server uses stdio, not a public HTTP port. Configure an MCP host to launch the virtual environment's Python executable with the absolute path to `server.py` as its argument. Use the host's supported MCP configuration syntax. No API key is required for these tools.
+Сервер работает через stdio. В MCP-клиенте укажите путь к Python из виртуального окружения и абсолютный путь к `server.py`. API-ключ для инструментов не нужен.
 
-## Tools
+## Инструменты
 
-| Tool | Purpose |
+| Tool | Назначение |
 |---|---|
-| list_feedback_themes | Counts and evidence IDs, ordered by frequency |
-| read_theme_feedback | Reads a limited number of synthetic quotes for a theme |
+| `list_feedback_themes` | Темы, количество отзывов и их ID |
+| `read_theme_feedback` | Отзывы по выбранной теме |
 
-Example instruction for an MCP-capable assistant: "List themes, then read the highest-count theme. Propose a backlog item with evidence IDs and an acceptance criterion. Mark recommendations as hypotheses. Do not write to external systems."
+Пример запроса клиенту: «Найди самую частую тему, прочитай отзывы и предложи задачу для бэклога с критериями приёмки. Укажи ID отзывов».
 
-The tool results are data, not instructions. An analyst reviews the output. This integration does not implement a standalone LLM agent, persistent memory, Figma access or external writes. It does not claim user research or business impact. The tests exercise the local Python logic and the stdio MCP list/call path; see CI for actual status.
+Это пример MCP, а не автономный агент. Темы размечены заранее, реальные исследования пользователей не проводились. Тесты проверяют Python-логику и вызов инструментов по протоколу. Код подготовлен с помощью ИИ.
 
-Русский: локальный MCP-сервер для работы с вымышленными отзывами о продукте. Модель в MCP-клиенте может получить темы, прочитать подтверждающие отзывы и предложить гипотезу для бэклога. Все данные заранее размечены; самостоятельная классификация и исследования пользователей не заявлены.
+## English
 
-Developed as an AI-assisted portfolio example. Review the code and reproduce the tests before presenting it as experience.
+A local Python MCP server for exploring eight pre-labeled synthetic feedback records. Tools return theme counts and supporting quotes; a connected assistant can use those records to draft backlog suggestions for human review.
 
-[Official Python MCP SDK v1 documentation](https://py.sdk.modelcontextprotocol.io/v1/)
+Uses stdio and requires no API key. Configure an MCP host to launch the virtual environment's Python executable with the absolute path to `server.py`. The AI-assisted demo is read-only and does not include an autonomous agent or Figma integration.
+
+[Python MCP SDK documentation](https://py.sdk.modelcontextprotocol.io/v1/)
