@@ -44,7 +44,7 @@ async function loadTickets() {
   $('#ticket-list-full').innerHTML = html;
   $('#ticket-count').textContent = tickets.length;
   $('#open-metric').textContent = tickets.filter(ticket => ticket.status !== 'Закрыта').length;
-  $('[data-review]').forEach(button => button.onclick = async () => {
+  $$('[data-review]').forEach(button => button.onclick = async () => {
     if (!window.confirm('Подтвердить, что специалист проверил заявку?')) return;
     try {
       await request(`/api/tickets/${button.dataset.review}`, { method: 'PATCH', body: JSON.stringify({ status: 'В работе', action: 'Проверено специалистом' }) });
