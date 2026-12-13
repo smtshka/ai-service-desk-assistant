@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Run local integration
@@ -36,7 +36,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:3000/api/health
           docker volume create "$volume"
-          image=n8nio/n8n:1.123.107-amd64
+          image=n8nio/n8n:1.123.107-amd64@sha256:34a3655e20192556c2e13db2597c9b114574663fa55fac48a3f26dadafdf9619
           n8n() {
             docker run --rm --network host -v "$volume:/home/node/.n8n" \
               -v "$PWD/integrations/n8n:/workflows:ro" \
