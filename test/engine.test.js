@@ -23,7 +23,9 @@ test('routes VPN incident and retrieves relevant article', () => {
   const result = analyzeTicket({ title: 'VPN', description: 'После обновления VPN не подключается, ошибка DNS' });
   assert.equal(result.category, 'Сеть и VPN');
   assert.equal(result.knowledge[0].id, 'KB-002');
-  assert.ok(result.confidence >= 0.7);
+  assert.ok(result.matchedRuleCount >= 2);
+  assert.ok(result.knowledge[0].matchScore > 0);
+  assert.equal('confidence' in result, false);
 });
 
 test('rejects empty descriptions', () => {
