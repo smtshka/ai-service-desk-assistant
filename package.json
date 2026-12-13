@@ -8,10 +8,14 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "evaluate": "node eval/run.js"
+    "evaluate": "node eval/run.js",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=20.19"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
 }
