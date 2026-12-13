@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { analyzeTicket } from '../src/engine.js';
 
-const cases = JSON.parse(await readFile(new URL('./cases.json', import.meta.url), 'utf8'));
+const challenge = process.argv.includes('--challenge');
+const cases = JSON.parse(await readFile(new URL(challenge ? './challenge.json' : './cases.json', import.meta.url), 'utf8'));
 let categoryCorrect = 0, priorityCorrect = 0, jointCorrect = 0;
 const errors = [];
 const categories = new Map();
@@ -35,7 +36,7 @@ const perCategory = Object.fromEntries([...categories].map(([label, m]) => [labe
   f1: ratio(2 * m.tp, 2 * m.tp + m.fp + m.fn)
 }]));
 console.log(JSON.stringify({
-  dataset: 'hand-authored synthetic smoke cases; not an independent benchmark',
+  dataset: challenge ? 'synthetic diagnostic cases; not independent or representative' : 'hand-authored synthetic smoke cases; not an independent benchmark',
   total: cases.length, categoryCorrect, priorityCorrect, jointCorrect,
   categoryAccuracy: categoryCorrect / cases.length,
   priorityAccuracy: priorityCorrect / cases.length,
@@ -44,4 +45,4 @@ console.log(JSON.stringify({
 }, null, 2));
 
 // All smoke cases are regression contracts, not an estimate of real-world quality.
-if (!cases.length || errors.length) process.exitCode = 1;
+if (!cases.length || (!challenge && errors.length)) process.exitCode = 1;
