@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { analyzeTicket, maskSensitive } from '../src/engine.js';
 
 test('явное отрицание и плановое обслуживание не дают P1 сами по себе', () => {
-  for (const title of ['Это не фишинг', 'Плановое обновление антивируса']) {
+  for (const title of ['Это не фишинг', 'Плановое обновление антивируса', 'Это не вирус, плановая проверка', 'Фишинг не подтвердился', 'Ложное срабатывание антивируса']) {
     const result = analyzeTicket({ title, description: 'Просьба уточнить информацию.' });
     assert.notEqual(result.priority.code, 'P1');
   }
