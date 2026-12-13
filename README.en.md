@@ -4,116 +4,91 @@
 
 [Русский](README.md) · **English**
 
-Helio is a local AI copilot MVP for a first-line IT service desk. It accepts a support request, redacts sensitive data, predicts the category and priority, assigns an SLA and responsible team, retrieves relevant knowledge-base guidance, and prepares a safe response draft.
-
-The project demonstrates a complete product workflow rather than another standalone ML notebook: from an incoming ticket to human review and an auditable decision.
-
-## Why this project
-
-Service desks process many repetitive requests, while fully automated decisions may cause unsafe replies or incorrect routing. Helio uses a hybrid design:
-
-- explainable local rules for category, priority, and SLA;
-- retrieval over a local knowledge base;
-- an optional LLM used only to improve the response draft;
-- review flag for P1 and uncertain cases;
-- pattern-based redaction of supported email, phone, password and token formats in both title and description before an external call.
+Helio is a local service desk copilot. It reads a ticket, suggests a category, priority and team, looks up guidance in a knowledge base, and drafts a reply. The goal is to reduce repetitive work while keeping decisions with a support specialist.
 
 ## Features
 
-| Area | Implementation |
-|---|---|
-| Triage | 6 request categories, responsible team, P1–P4 priority, and an explanation |
-| SLA | 1–24 hour response target based on risk and impact |
-| Security | Sensitive-data redaction and a fully local mode without API keys |
-| Knowledge retrieval | Ranking by tags, text similarity, and ticket category |
-| Human-in-the-loop | Mandatory review for critical and uncertain requests |
-| Workflow | Analysis, ticket creation, queue, status updates, and action history |
-| UI | Responsive dashboard with no build step or external npm dependencies |
-| Quality | Unit and API tests covering the complete ticket lifecycle |
+- Rule-based triage and P1–P4 priorities.
+- Knowledge retrieval by tags, text and category.
+- Pattern-based redaction of email, phone, password and token formats.
+- Local reply drafting, with optional OpenAI Responses API enhancement.
+- Review flags for critical or uncertain tickets.
+- Ticket queue, status history and saving the reviewed draft.
 
-## Example
+## Getting started
 
-**Input:** “I received a phishing email and followed the link. Email: ivan@example.com, password: qwerty123.”
-
-**Output:** security category, SOC route, P1 priority with a one-hour SLA, sensitive values redacted, mandatory human review, and relevant incident-response steps retrieved from the knowledge base.
-
-## Architecture
-
-```mermaid
-flowchart LR
-    UI[Web UI] --> API[Node.js REST API]
-    API --> PII[PII redaction]
-    PII --> TRIAGE[Triage and SLA]
-    TRIAGE --> RAG[Knowledge retrieval]
-    RAG --> DRAFT[Response draft]
-    DRAFT -. optional .-> LLM[Responses API]
-    DRAFT --> HITL[Human review]
-```
-
-## Quick start
-
-Node.js 20.19+ is required. There are no external npm dependencies.
+Requires Node.js 20.19+. No external npm packages.
 
 ```bash
 npm start
 ```
 
-Open `http://127.0.0.1:3000` (loopback only by default) and run the test suite with `npm test`.
+Open http://127.0.0.1:3000 and try a sample ticket. For example, a suspicious email should be routed to security with priority P1 and relevant guidance.
 
-### Optional LLM mode
+For optional LLM mode, copy `.env.example` to `.env`, set `OPENAI_API_KEY` and `OPENAI_MODEL`, and run:
 
-Copy `.env.example` to `.env`, set `OPENAI_API_KEY` and `OPENAI_MODEL`, then run `node --env-file=.env src/server.js`. The Responses API is used only to improve the redacted response draft. If the API is unavailable, the service automatically falls back to the local draft.
+```bash
+node --env-file=.env src/server.js
+```
+
+The service falls back to a local draft if the API is unavailable.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[Web UI] --> API[REST API]
+    API --> Rules[Triage and SLA]
+    API --> Mask[Redaction]
+    Rules --> KB[Knowledge base]
+    Mask --> Draft[Local draft]
+    KB --> Draft
+    Draft -. optional .-> LLM[Responses API]
+    Draft --> Review[Human review]
+    LLM --> Review
+    Review --> Queue[Ticket queue]
+```
+
+| File | Purpose |
+|---|---|
+| `src/engine.js` | Rules, SLA, retrieval and redaction |
+| `src/llm.js` | Responses API |
+| `src/server.js` | HTTP API and previews |
+| `src/store.js` | Ticket queue and history |
+| `public/` | Web UI |
+| `test/` | Automated tests |
 
 ## API
 
-| Method | Route | Purpose |
-|---|---|---|
-| `GET` | `/api/health` | Service status and processing mode |
-| `GET` | `/api/tickets` | Ticket queue |
-| `POST` | `/api/analyze` | Analyze without saving |
-| `POST` | `/api/tickets` | Analyze and create a ticket |
-| `PATCH` | `/api/tickets/:id` | Human decision and audit trail |
-| `GET` | `/api/knowledge` | Local knowledge base |
+| Method | Route |
+|---|---|
+| GET | `/api/health` |
+| GET | `/api/knowledge` |
+| GET | `/api/tickets` |
+| POST | `/api/analyze` |
+| POST | `/api/tickets` |
+| PATCH | `/api/tickets/:id` |
 
-## Project structure
+Analysis returns a single-use preview ID valid for up to 10 minutes, so the UI can save the reviewed draft without a second LLM call.
 
-```text
-public/              build-free web interface
-src/engine.js        classification, SLA, retrieval, and redaction
-src/llm.js           optional draft enhancement
-src/server.js        HTTP server and REST API
-src/store.js         demo storage and action audit trail
-data/                local knowledge base
-test/                unit and API tests
+## Tests and examples
+
+```bash
+npm test
+npm run evaluate
 ```
 
-## Testing
+The tests cover ticket processing, redaction, API calls and mocked LLM responses. The evaluation uses 12 synthetic cases; CI does not call the real LLM provider.
 
-Tests cover title and description redaction, routing, retrieval, validation, the API lifecycle and mocked LLM calls. See GitHub Actions for the current result. CI does not call the real provider.
+- [Evaluation notes](docs/evaluation.md)
+- [Product workflow and measurement plan](docs/product-case.md)
+- [n8n HTTP workflow example](integrations/n8n/README.md) (not yet run in n8n)
+- [Product Feedback Assistant](integrations/product-feedback/README.md) — a separate Python MCP example.
 
-## Limitations and next steps
+## Limitations
 
-- Demo rules and knowledge-base content do not replace an organization's operational policies.
-- In-memory storage is cleared after each restart.
-- Redaction is pattern-based; confidence and relevance are heuristic scores, not calibrated probabilities. Use synthetic data only.
-- No authentication or role-based access control is implemented. Do not expose this prototype publicly without additional safeguards. Human review is represented by status, not verified identity.
-- Next steps: a labeled production dataset, RBAC, persistent storage, quality monitoring, and SLA-matrix validation.
+This is a local educational prototype. Tickets and previews live in memory and disappear after a restart. Redaction uses patterns, and confidence scores are heuristic. Use synthetic data only. There is no authentication or role-based access control; public deployment requires additional safeguards. Human review is represented by status, not verified identity.
 
-## Product workflow and evaluation
+AI tools assisted development, including code and documentation. No impact on real-world workflows has been measured.
 
-[Process, user journey and evaluation plan](docs/product-case.md).
-
-## Author
-
-Stepan Toporkov — Information Security student interested in AI/ML, process automation, and cybersecurity.
-
-## License
-
-MIT
-
-## Reproducible evaluation and automation
-
-- `npm run evaluate` reports exact-match category and priority accuracy on disclosed synthetic smoke cases; see [methodology and limitations](docs/evaluation.md).
-- [Local n8n workflow example](integrations/n8n/README.md): importable HTTP integration, not yet verified end-to-end in n8n.
-- The UI saves the reviewed draft using a one-time preview ID (up to 10 minutes) rather than calling the LLM again. Use only synthetic data: temporary previews reside in memory.
-- [Product Feedback Assistant (Python + MCP)](integrations/product-feedback/README.md) — a separate local example for designers and analysts, exposing read-only synthetic feedback tools. Not an MCP integration of Helio's core.
+Stepan Toporkov · [MIT](LICENSE)
