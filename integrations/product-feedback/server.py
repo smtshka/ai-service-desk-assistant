@@ -1,4 +1,4 @@
-"""Local MCP server for product-feedback exploration (no external services)."""
+"""Local MCP server with synthetic feedback and optional read-only Figma API access."""
 from mcp.server.fastmcp import FastMCP
 from feedback_tools import summarize_feedback, get_feedback
 from figma_review import create_review
