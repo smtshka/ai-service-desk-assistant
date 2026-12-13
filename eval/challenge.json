@@ -1,0 +1,452 @@
+[
+  {
+    "id": "challenge-01",
+    "title": "VPN не соединяется",
+    "description": "В клиенте ошибка DNS после перезагрузки.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-02",
+    "title": "Remote access",
+    "description": "VPN connection timeout на домашнем Wi-Fi.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-03",
+    "title": "В офисе пропал интернет",
+    "description": "У всех сотрудников не работает сеть, отдел остановил работу.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "challenge-04",
+    "title": "Периодически обрывается связь",
+    "description": "Сетевой маршрут до внутреннего сервиса нестабилен.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-05",
+    "title": "Не удаётся открыть сайт",
+    "description": "Браузер сообщает DNS_PROBE_FINISHED_NXDOMAIN.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-06",
+    "title": "Потеря пакетов",
+    "description": "Пинг до шлюза с большими задержками.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-07",
+    "title": "Корпоративный туннель",
+    "description": "VNP отваливается каждые пять минут.",
+    "expected": {
+      "category": "Сеть и VPN",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-08",
+    "title": "Забыт секрет для входа",
+    "description": "Нужно восстановить пароль от личной учётной записи.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-09",
+    "title": "SSO login failed",
+    "description": "После смены пароля авторизация не проходит.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-10",
+    "title": "Блокировка пользователя",
+    "description": "Нет доступа к рабочему кабинету.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P2"
+    }
+  },
+  {
+    "id": "challenge-11",
+    "title": "Новый сотрудник",
+    "description": "Создайте учётную запись в домене.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-12",
+    "title": "Не приходит код MFA",
+    "description": "Не получается войти в корпоративную систему.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-13",
+    "title": "Неверный логин",
+    "description": "Пользователь не может выполнить вход.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-14",
+    "title": "Изменение прав",
+    "description": "Требуется доступ к папке по согласованию.",
+    "expected": {
+      "category": "Доступ и учётные записи",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-15",
+    "title": "Пропали входящие",
+    "description": "Письма отсутствуют в почтовом ящике.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-16",
+    "title": "Outlook завис при отправке",
+    "description": "Почтовый клиент не отправляет сообщения.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-17",
+    "title": "Mail delivery failed",
+    "description": "SMTP возвращает 550, сообщение не доставлено.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-18",
+    "title": "Календарь не обновляется",
+    "description": "В Outlook не видны новые приглашения.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-19",
+    "title": "Ящик переполнен",
+    "description": "Нельзя получать новые письма.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-20",
+    "title": "Почта или пароль",
+    "description": "После смены пароля письма не синхронизируются, не знаю причину.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-21",
+    "title": "Вся почта недоступна",
+    "description": "У всех сотрудников не работает Outlook и SMTP.",
+    "expected": {
+      "category": "Почта и коммуникации",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "challenge-22",
+    "title": "Печать на втором этаже",
+    "description": "Принтер выдаёт замятие бумаги.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-23",
+    "title": "Scanner not detected",
+    "description": "Сканер исчез из списка устройств.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-24",
+    "title": "Двойные символы",
+    "description": "Клавиатура печатает дважды.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-25",
+    "title": "Мышка не отвечает",
+    "description": "USB-мышь перестала работать.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-26",
+    "title": "Очередь печати",
+    "description": "Документ завис, принтер не принимает задания.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-27",
+    "title": "Нет изображения",
+    "description": "Монитор не включается после подключения.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-28",
+    "title": "Установка принтера",
+    "description": "Требуется драйвер для нового принтера.",
+    "expected": {
+      "category": "Печать и периферия",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-29",
+    "title": "Не запускается редактор",
+    "description": "Приложение закрывается сразу после запуска.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-30",
+    "title": "Ошибка установки",
+    "description": "Не удаётся обновить программу.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-31",
+    "title": "Activation failed",
+    "description": "Программа запрашивает лицензию повторно.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-32",
+    "title": "Сбой в приложении",
+    "description": "Несколько пользователей не могут сохранить отчёт.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P2"
+    }
+  },
+  {
+    "id": "challenge-33",
+    "title": "Обновление на выходных",
+    "description": "Плановое обновление приложения, простоя нет.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-34",
+    "title": "Окно зависло",
+    "description": "Редактор документов перестал реагировать.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-35",
+    "title": "Ошибка 0xc0000005",
+    "description": "При запуске программы появляется сообщение.",
+    "expected": {
+      "category": "Программное обеспечение",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-36",
+    "title": "Возможный фишинг",
+    "description": "Получатель ввёл пароль на подозрительном сайте.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "challenge-37",
+    "title": "Антивирус обнаружил угрозу",
+    "description": "Найден вредоносный файл, нужна проверка.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "challenge-38",
+    "title": "Подозрение на утечку",
+    "description": "Служебные сведения оказались у посторонних.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "challenge-39",
+    "title": "Несанкционированный вход",
+    "description": "Есть признаки взлома учётной записи.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P1"
+    }
+  },
+  {
+    "id": "challenge-40",
+    "title": "Ложное срабатывание антивируса",
+    "description": "Специалист подтвердил отсутствие угрозы.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-41",
+    "title": "Фишинг не подтвердился",
+    "description": "Проверка письма закончена, угрозу не обнаружили.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-42",
+    "title": "Это не вирус",
+    "description": "Проводится плановая проверка.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P3"
+    }
+  },
+  {
+    "id": "challenge-43",
+    "title": "График обслуживания",
+    "description": "Когда работает первая линия?",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-44",
+    "title": "Консультация",
+    "description": "Куда передать заявку на покупку оборудования?",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-45",
+    "title": "Спасибо",
+    "description": "Вопрос уже решён, всё в порядке.",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-46",
+    "title": "Ошибка",
+    "description": "Подробностей пока нет.",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-47",
+    "title": "Общий вопрос",
+    "description": "Как узнать номер обращения?",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-48",
+    "title": "Нужна помощь",
+    "description": "Не знаю, что произошло.",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-49",
+    "title": "Уточнение",
+    "description": "Прошу сообщить, к кому обращаться.",
+    "expected": {
+      "category": "Общее обращение",
+      "priority": "P4"
+    }
+  },
+  {
+    "id": "challenge-50",
+    "title": "Не фишинг, но есть утечка",
+    "description": "Письмо легитимно, однако подтверждена утечка данных.",
+    "expected": {
+      "category": "Информационная безопасность",
+      "priority": "P1"
+    }
+  }
+]
