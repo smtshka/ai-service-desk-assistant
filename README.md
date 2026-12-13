@@ -1,8 +1,6 @@
-# Helio — AI Service Desk Assistant
+# Helio — ИИ-помощник техподдержки
 
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-3c873a)](https://nodejs.org/) [![Tests](https://github.com/smtshka/ai-service-desk-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/smtshka/ai-service-desk-assistant/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-17201f)](LICENSE)
-
-**Русский** · [English](README.en.md)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-3c873a)](https://nodejs.org/) [![Тесты](https://github.com/smtshka/ai-service-desk-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/smtshka/ai-service-desk-assistant/actions/workflows/ci.yml) [![Лицензия](https://img.shields.io/badge/license-MIT-17201f)](LICENSE)
 
 Helio — локальный помощник для первой линии технической поддержки. Он разбирает заявку, предлагает категорию, приоритет и команду, подбирает инструкцию из базы знаний и составляет черновик ответа.
 
@@ -12,7 +10,7 @@ Helio — локальный помощник для первой линии т�
 
 - Определяет категорию заявки и приоритет P1–P4 по локальным правилам.
 - Подбирает инструкции по тегам, тексту и категории.
-- Маскирует известные форматы email, телефонов, паролей и токенов.
+- Маскирует известные форматы адресов электронной почты, телефонов, паролей и токенов.
 - Готовит черновик локально или с помощью OpenAI Responses API.
 - Отмечает критические и неопределённые заявки для проверки человеком.
 - Сохраняет просмотренный черновик, ведёт очередь и историю изменения статусов.
@@ -27,7 +25,7 @@ npm start
 
 Откройте http://127.0.0.1:3000 и выберите один из готовых примеров. Например, заявку о подозрительном письме: система предложит маршрут в ИБ, приоритет P1 и шаги для первичной проверки.
 
-Для режима с LLM скопируйте `.env.example` в `.env`, задайте `OPENAI_API_KEY` и `OPENAI_MODEL` и запустите:
+Для режима с языковой моделью скопируйте `.env.example` в `.env`, задайте `OPENAI_API_KEY` и `OPENAI_MODEL` и запустите:
 
 ```bash
 node --env-file=.env src/server.js
@@ -39,16 +37,16 @@ node --env-file=.env src/server.js
 
 ```mermaid
 flowchart LR
-    UI[Web UI] --> API[REST API]
-    API --> Rules[Triage and SLA]
-    API --> Mask[Redaction]
-    Rules --> KB[Knowledge base]
-    Mask --> Draft[Local draft]
+    UI[Веб-интерфейс] --> API[REST API]
+    API --> Rules[Классификация и SLA]
+    API --> Mask[Маскирование]
+    Rules --> KB[База знаний]
+    Mask --> Draft[Локальный черновик]
     KB --> Draft
-    Draft -. optional .-> LLM[Responses API]
-    Draft --> Review[Human review]
+    Draft -. необязательно .-> LLM[Responses API]
+    Draft --> Review[Проверка специалистом]
     LLM --> Review
-    Review --> Queue[Ticket queue]
+    Review --> Queue[Очередь заявок]
 ```
 
 | Файл | Назначение |
@@ -80,17 +78,17 @@ npm test
 npm run evaluate
 ```
 
-Тесты проверяют обработку заявок, маскирование, API и имитацию вызова LLM. Оценка качества проводится на 12 подготовленных синтетических примерах. Реальный вызов OpenAI в CI не выполняется.
+Тесты проверяют обработку заявок, маскирование, API и имитацию вызова языковой модели. Оценка качества проводится на 12 подготовленных синтетических примерах. Реальный вызов OpenAI при автоматическом тестировании не выполняется.
 
 - [Методика оценки](docs/evaluation.md)
 - [Продуктовый сценарий и план измерений](docs/product-case.md)
-- [n8n: пример HTTP workflow](integrations/n8n/README.md) (запуск в n8n не подтверждён)
-- [Product Feedback Assistant](integrations/product-feedback/README.md) — отдельный пример на Python с MCP.
+- [n8n: пример процесса с HTTP-запросом](integrations/n8n/README.md) (запуск в n8n не подтверждён)
+- [Помощник по анализу отзывов](integrations/product-feedback/README.md) — отдельный пример на Python с MCP.
 
 ## Ограничения
 
 Это учебный локальный прототип. Данные и предпросмотры находятся в памяти, а история исчезает после перезапуска. Маскирование основано на шаблонах, оценки уверенности — эвристики. Используйте только вымышленные заявки. Аутентификации и разграничения ролей нет; для публичного развёртывания нужна дополнительная защита. Проверка специалистом в демо отмечается статусом, а не подтверждённой личностью.
 
-Разработка, код и документация выполнены с помощью AI-инструментов. Эффект на реальных рабочих процессах пока не измерялся.
+Разработка, код и документация выполнены с помощью инструментов ИИ. Эффект на реальных рабочих процессах пока не измерялся.
 
 Степан Топорков · [MIT](LICENSE)
